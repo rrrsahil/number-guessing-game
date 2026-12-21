@@ -1,14 +1,16 @@
-import random
 import streamlit as st
 
-st.set_page_config(page_title="Number Guessing Game", page_icon="🎯", layout="wide")
+from number_guessing_game import (
+    HINTS, MAX_ATTEMPTS, MAX_NUMBER, MIN_NUMBER,
+    check_guess, generate_secret_number, is_valid_guess,
+)
 
-MAX_ATTEMPTS = 10
+st.set_page_config(page_title="Number Guessing Game", page_icon="🎯", layout="wide")
 
 
 def reset_game():
     st.session_state.update(
-        secret=random.randint(1, 100), history=[], low=1, high=100,
+        secret=generate_secret_number(), history=[], low=MIN_NUMBER, high=MAX_NUMBER,
         game_over=False, feedback=None, balloons=False,
     )
 
@@ -25,32 +27,34 @@ def submit_guess():
     guess = s.guess
     if s.game_over:
         return
-    if guess is None:
-        s.feedback = ("hint", "✏️", "Enter a number", "Type a number from 1 to 100.")
+    if guess is None or not is_valid_guess(guess):
+        s.feedback = ("hint", "✏️", "Enter a number", f"Type a number from {MIN_NUMBER} to {MAX_NUMBER}.")
         return
     used = len(s.history) + 1
-    if guess > s.secret:
-        s.history.append((guess, "Too High", "high"))
-        s.high = min(s.high, guess - 1)
-        s.feedback = ("hint", "💡", "Lower Number Please!", f"Hint: {guess} is too high! Try a smaller number.")
-    elif guess < s.secret:
-        s.history.append((guess, "Too Low", "low"))
-        s.low = max(s.low, guess + 1)
-        s.feedback = ("hint", "💡", "Higher Number Please!", f"Hint: {guess} is too low! Try a larger number.")
-    else:
+    result = check_guess(guess, s.secret)
+    if result == "correct":
         s.history.append((guess, "Correct!", "ok"))
         s.best = used if s.best is None else min(s.best, used)
         s.game_over = s.balloons = True
         s.feedback = ("win", "🎉", "You Won!", f"Secret number: {s.secret} | Attempts: {used}")
         return
+    if result == "high":
+        s.history.append((guess, "Too High", "high"))
+        s.high = min(s.high, guess - 1)
+        advice = "Try a smaller number."
+    else:
+        s.history.append((guess, "Too Low", "low"))
+        s.low = max(s.low, guess + 1)
+        advice = "Try a larger number."
+    s.feedback = ("hint", "💡", HINTS[result].title(), f"Hint: {guess} is too {result}! {advice}")
     if used >= MAX_ATTEMPTS:
         s.game_over = True
         s.feedback = ("over", "❌", "Game Over!", f"The correct number was {s.secret}.")
 
 
 def steps_html():
-    steps = ["Computer picks a number between <b>1 and 100</b>.", "Enter your guess.",
-             "Follow Higher / Lower hints.", "Guess within <b>10 tries</b> to win!"]
+    steps = [f"Computer picks a number between <b>{MIN_NUMBER} and {MAX_NUMBER}</b>.", "Enter your guess.",
+             "Follow Higher / Lower hints.", f"Guess within <b>{MAX_ATTEMPTS} tries</b> to win!"]
     return "".join(f'<div class="step"><i>{n}</i><div>{t}</div></div>' for n, t in enumerate(steps, 1))
 
 
@@ -201,7 +205,7 @@ with st.container(key="header"):
     st.markdown(
         '<div class="title"><span>🎯</span><span class="sep"></span>'
         '<span>Number <em>Guessing</em> Game</span></div>'
-        '<div class="subtitle">Can you find the secret number between <b>1</b> and <b>100</b>?</div>',
+        f'<div class="subtitle">Can you find the secret number between <b>{MIN_NUMBER}</b> and <b>{MAX_NUMBER}</b>?</div>',
         unsafe_allow_html=True)
     st.button("", icon=":material/help:", key="info", help="How to play",
               on_click=set_popup, args=(True,))
@@ -228,10 +232,10 @@ with left:
             f'<small>Attempts Remaining</small><strong>{MAX_ATTEMPTS - used} / {MAX_ATTEMPTS}</strong></div></div>'
             f'<div class="hearts"><div>{hearts}</div>Your Guesses</div></div>',
             unsafe_allow_html=True)
-        st.markdown('<div class="ask">⚡ Enter your guess (1 to 100):</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="ask">⚡ Enter your guess ({MIN_NUMBER} to {MAX_NUMBER}):</div>', unsafe_allow_html=True)
 
         with st.form("guess_form", clear_on_submit=True, border=False):
-            st.number_input("Your guess", min_value=1, max_value=100, value=None, step=1,
+            st.number_input("Your guess", min_value=MIN_NUMBER, max_value=MAX_NUMBER, value=None, step=1,
                             placeholder="e.g. 50", key="guess", label_visibility="collapsed")
             st.form_submit_button("Submit Guess", icon=":material/send:",
                                   on_click=submit_guess, disabled=s.game_over)

@@ -19,10 +19,10 @@ An interactive **Number Guessing Game** built with Python, featuring both a **Re
 
 In this game, the computer randomly selects a secret integer between **1 and 100**, and the player must guess it within **10 attempts**. After each valid guess, dynamic **Higher / Lower** hints help narrow down the target number.
 
-This repository includes two playable implementations:
+Both versions share the same game logic: it lives in `number_guessing_game.py`, and `app.py` imports it. This repository includes two ways to play:
 
-- **Streamlit Web App (`app.py`):** A responsive, desktop- and mobile-friendly web UI featuring custom CSS styling, Light/Dark theme switching, a mobile instructions modal (`?` info button and closeable popup), live heart counters, a dynamic Safe Zone range (`1–100`), guess history badges, and session Best Score tracking.
-- **Terminal Script (`number_guessing_game.py`):** A standalone Python CLI game with strict input validation that ignores out-of-range or non-integer entries without deducting attempts.
+- **Streamlit Web App (`app.py`):** The UI layer only. A responsive, desktop- and mobile-friendly web UI featuring custom CSS styling, Light/Dark theme switching, a mobile instructions modal (`?` info button and closeable popup), live heart counters, a dynamic Safe Zone range (`1–100`), guess history badges, and session Best Score tracking.
+- **Terminal Script (`number_guessing_game.py`):** The core game logic plus a Python CLI game with strict input validation that ignores out-of-range or non-integer entries without deducting attempts.
 
 ## ✨ Features
 
@@ -50,19 +50,33 @@ This repository includes two playable implementations:
 | Python 3 | Core game logic and random number generation |
 | Streamlit | Web application framework, state management (`st.session_state`), and forms |
 | HTML5 & CSS3 | Custom theme tokens (Light/Dark), responsive mobile layout, and modal popup |
-| `random` module | Generates the secret number between 1 and 100 |
+| `random` module | Generates the secret number (in `number_guessing_game.py`) |
 
 ## 📂 Project Structure
 
 ```text
 number-guessing-game/
 │
-├── app.py                     # Streamlit Web UI version (Light/Dark mode, responsive)
-├── number_guessing_game.py    # Command-line (CLI) version
+├── app.py                     # Streamlit Web UI (imports the game logic)
+├── number_guessing_game.py    # Shared game logic + command-line (CLI) version
 ├── requirements.txt           # Python dependencies (streamlit)
 ├── README.md                  # Project documentation
 └── LICENSE                    # MIT License
 ```
+
+## 🧠 Shared Game Logic
+
+`number_guessing_game.py` is the single source of truth for the rules:
+
+| Name | What it does |
+|---|---|
+| `MIN_NUMBER`, `MAX_NUMBER`, `MAX_ATTEMPTS` | Number range and attempt limit |
+| `generate_secret_number()` | Picks the secret number |
+| `is_valid_guess(guess)` | Checks that a guess is in range |
+| `check_guess(guess, secret_number)` | Returns `"high"`, `"low"` or `"correct"` |
+| `HINTS` | Higher / Lower hint text |
+
+The CLI game runs only when the file is executed directly, so importing it from `app.py` does not start a terminal game. Keep both files in the same folder.
 
 ## 🚀 Installation and Setup
 

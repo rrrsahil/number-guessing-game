@@ -22,54 +22,74 @@ GAME INSTRUCTIONS:
 
 import random
 
-# Generate a random number between 1 and 100
-secret_number = random.randint(1, 100)
+# ---------- Shared game logic (used by this CLI and by app.py) ----------
+MIN_NUMBER = 1
+MAX_NUMBER = 100
+MAX_ATTEMPTS = 10
 
-# Initialize game variables
-user_guess = -1
-total_guesses = 0
-maximum_attempts = 10
+HINTS = {"high": "Lower number please!", "low": "Higher number please!"}
 
-print("===== NUMBER GUESSING GAME =====")
-print("Guess a number between 1 and 100")
-print(f"You have {maximum_attempts} attempts.")
 
-# Continue until the user guesses correctly or runs out of attempts
-while user_guess != secret_number and total_guesses < maximum_attempts:
+def generate_secret_number():
+    """Return a random number in the game range."""
+    return random.randint(MIN_NUMBER, MAX_NUMBER)
 
-    try:
-        user_guess = int(input("\nEnter your guess: "))
 
-        # Validate the input range
-        if user_guess < 1 or user_guess > 100:
-            print("Please enter a number between 1 and 100.")
+def is_valid_guess(guess):
+    """Return True if the guess is inside the game range."""
+    return MIN_NUMBER <= guess <= MAX_NUMBER
+
+
+def check_guess(guess, secret_number):
+    """Compare a guess with the secret: "high", "low" or "correct"."""
+    if guess > secret_number:
+        return "high"
+    if guess < secret_number:
+        return "low"
+    return "correct"
+
+
+# ---------- Command-line game ----------
+def main():
+    secret_number = generate_secret_number()
+    total_guesses = 0
+
+    print("===== NUMBER GUESSING GAME =====")
+    print(f"Guess a number between {MIN_NUMBER} and {MAX_NUMBER}")
+    print(f"You have {MAX_ATTEMPTS} attempts.")
+
+    # Continue until the user guesses correctly or runs out of attempts
+    while total_guesses < MAX_ATTEMPTS:
+        try:
+            user_guess = int(input("\nEnter your guess: "))
+        except ValueError:
+            print("Invalid input! Please enter a valid integer.")
+            continue
+        except (EOFError, KeyboardInterrupt):
+            print("\nGame closed.")
+            return
+
+        # Invalid guesses do not count as attempts
+        if not is_valid_guess(user_guess):
+            print(f"Please enter a number between {MIN_NUMBER} and {MAX_NUMBER}.")
             continue
 
-        # Count valid guesses
         total_guesses += 1
+        result = check_guess(user_guess, secret_number)
 
-        # Compare user's guess with the secret number
-        if user_guess > secret_number:
-            print("Lower number please!")
-
-        elif user_guess < secret_number:
-            print("Higher number please!")
-
-        else:
-            print(f"\nCongratulations! You guessed it correctly!")
+        if result == "correct":
+            print("\nCongratulations! You guessed it correctly!")
             print(f"Secret Number: {secret_number}")
             print(f"Total Attempts: {total_guesses}")
+            return
 
-        # Display remaining attempts
-        if user_guess != secret_number:
-            remaining_attempts = maximum_attempts - total_guesses
-            print(f"Attempts remaining: {remaining_attempts}")
+        print(HINTS[result])
+        print(f"Attempts remaining: {MAX_ATTEMPTS - total_guesses}")
 
-    except ValueError:
-        print("Invalid input! Please enter a valid integer.")
-
-# Display game over message
-if user_guess != secret_number:
     print("\nGame Over!")
     print(f"The correct number was: {secret_number}")
     print(f"You used all {total_guesses} attempts.")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,6 +1,17 @@
 # 🎯 Number Guessing Game
 
-An interactive **Number Guessing Game** built with Python, featuring both a **Responsive Streamlit Web Application** (with Light/Dark mode, mobile modal instructions, Safe Zone tracking, Guess History, and Best Score tracking) and a classic **Command-Line Interface (CLI)** script.
+An interactive **Number Guessing Game** built with Python, featuring both a **Responsive Streamlit Web Application** and a classic **Command-Line Interface (CLI)** script.
+
+## 🌐 Live Demo
+
+🚀 **Try the Game Online:** [Number Guessing Game](https://number-guess-challenge.streamlit.app/)
+
+Play the game directly in your browser — no installation required!
+
+## 📸 Application Preview
+
+![Number Guessing Game Demo](screenshots/game-demo.png)
+
 
 ## 📑 Table of Contents
 
